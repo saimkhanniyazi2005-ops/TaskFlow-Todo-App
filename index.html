@@ -1,0 +1,168 @@
+not <!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f6f7fb" />
+    <meta name="description" content="TaskFlow — a calmer way to organize your day." />
+    <title>TaskFlow — Your personal task manager</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="style.css" />
+    <script src="script.js" defer></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" id="sidebar">
+        <a class="brand" href="#" aria-label="TaskFlow home">
+          <span class="brand-mark" aria-hidden="true"><i data-icon="check"></i></span>
+          <span>task<span class="brand-accent">flow</span></span>
+        </a>
+
+        <div class="sidebar-label">WORKSPACE</div>
+        <nav class="primary-nav" aria-label="Task filters">
+          <button class="nav-item is-active" data-filter="all">
+            <i data-icon="inbox"></i><span>All tasks</span><span class="nav-count" id="all-count">0</span>
+          </button>
+          <button class="nav-item" data-filter="pending">
+            <i data-icon="circle"></i><span>Upcoming</span><span class="nav-count" id="pending-count">0</span>
+          </button>
+          <button class="nav-item" data-filter="completed">
+            <i data-icon="check-circle"></i><span>Completed</span><span class="nav-count" id="completed-count">0</span>
+          </button>
+          <button class="nav-item" data-filter="overdue">
+            <i data-icon="alert-circle"></i><span>Overdue</span><span class="nav-count" id="overdue-count">0</span>
+          </button>
+        </nav>
+
+        <div class="category-heading">
+          <span class="sidebar-label">YOUR LISTS</span>
+          <button class="icon-button tiny-button" id="add-category-btn" aria-label="Add category" title="Add category"><i data-icon="plus"></i></button>
+        </div>
+        <nav class="category-nav" id="category-list" aria-label="Task categories"></nav>
+
+        <div class="sidebar-spacer"></div>
+        <section class="focus-card" aria-label="Pomodoro focus timer">
+          <div class="focus-card-top"><span class="focus-icon"><i data-icon="timer"></i></span><span class="focus-caption">FOCUS SESSION</span></div>
+          <div class="timer-display" id="timer-display">25:00</div>
+          <div class="timer-subtitle" id="timer-subtitle">A little focus goes a long way.</div>
+          <div class="timer-controls">
+            <button class="timer-primary" id="timer-start-btn"><i data-icon="play"></i><span>Start focus</span></button>
+            <button class="timer-reset icon-button" id="timer-reset-btn" aria-label="Reset timer" title="Reset timer"><i data-icon="rotate-ccw"></i></button>
+          </div>
+        </section>
+        <div class="sidebar-footer">
+          <button class="nav-item footer-action" id="theme-toggle"><i data-icon="moon" id="theme-icon"></i><span id="theme-label">Dark mode</span></button>
+          <button class="nav-item footer-action" id="shortcuts-btn"><i data-icon="keyboard"></i><span>Keyboard shortcuts</span><kbd>?</kbd></button>
+        </div>
+        <div class="profile-row"><span class="avatar">T</span><span class="profile-name">My workspace</span><span class="profile-status" title="Saved locally"></span></div>
+      </aside>
+
+      <main class="main-content">
+        <header class="topbar">
+          <button class="icon-button mobile-menu" id="mobile-menu-btn" aria-label="Open navigation"><i data-icon="menu"></i></button>
+          <div class="breadcrumb"><span>Workspace</span><i data-icon="chevron-right"></i><strong id="current-view-label">All tasks</strong></div>
+          <div class="topbar-actions">
+            <button class="icon-button" id="notification-btn" aria-label="Enable task reminders" title="Enable task reminders"><i data-icon="bell"></i></button>
+            <button class="icon-button" id="import-btn" aria-label="Import tasks" title="Import tasks"><i data-icon="upload"></i></button>
+            <button class="icon-button" id="export-btn" aria-label="Export tasks" title="Export tasks"><i data-icon="download"></i></button>
+            <input id="import-file" type="file" accept="application/json,.json" hidden />
+            <span class="topbar-divider"></span>
+            <span class="today-label" id="today-label"></span>
+          </div>
+        </header>
+
+        <div class="content-wrap">
+          <section class="welcome-row">
+            <div>
+              <p class="eyebrow" id="greeting">YOUR DAY, IN FLOW</p>
+              <h1 id="page-title">Good day<span class="wave"> ✨</span></h1>
+              <p class="welcome-subtitle" id="welcome-subtitle">A clear mind starts with a clear plan.</p>
+            </div>
+            <button class="button button-primary" id="add-task-btn"><i data-icon="plus"></i><span>New task</span><kbd>N</kbd></button>
+          </section>
+
+          <section class="stats-grid" aria-label="Task overview">
+            <article class="stat-card">
+              <div class="stat-icon stat-icon-blue"><i data-icon="layers"></i></div>
+              <div><p class="stat-label">Total tasks</p><p class="stat-value" id="total-stat">0</p></div>
+              <span class="stat-note">in your workspace</span>
+            </article>
+            <article class="stat-card">
+              <div class="stat-icon stat-icon-green"><i data-icon="check-circle"></i></div>
+              <div><p class="stat-label">Completed</p><p class="stat-value" id="completed-stat">0</p></div>
+              <span class="stat-note">nice work!</span>
+            </article>
+            <article class="stat-card">
+              <div class="stat-icon stat-icon-amber"><i data-icon="clock"></i></div>
+              <div><p class="stat-label">Pending</p><p class="stat-value" id="pending-stat">0</p></div>
+              <span class="stat-note">ready when you are</span>
+            </article>
+            <article class="stat-card">
+              <div class="stat-icon stat-icon-rose"><i data-icon="alert-circle"></i></div>
+              <div><p class="stat-label">Overdue</p><p class="stat-value" id="overdue-stat">0</p></div>
+              <span class="stat-note">take a look</span>
+            </article>
+          </section>
+
+          <section class="progress-card" aria-label="Daily progress">
+            <div class="progress-copy">
+              <div class="progress-heading"><span class="progress-badge"><i data-icon="sparkles"></i></span><div><h2>Daily progress</h2><p id="progress-message">Every step forward counts.</p></div></div>
+              <p class="progress-percent" id="progress-percent">0%</p>
+            </div>
+            <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+            <div class="progress-foot"><span id="progress-count">0 of 0 tasks completed</span><span id="clock-label"></span></div>
+          </section>
+
+          <section class="task-section">
+            <div class="task-section-heading">
+              <div><h2 id="task-list-title">Your tasks</h2><p id="task-list-subtitle">Keep the momentum going.</p></div>
+              <button class="text-button" id="clear-completed-btn"><i data-icon="trash-2"></i><span>Clear completed</span></button>
+            </div>
+            <div class="task-toolbar">
+              <label class="search-box"><i data-icon="search"></i><input id="search-input" type="search" placeholder="Search your tasks..." aria-label="Search tasks" /><kbd>/</kbd></label>
+              <div class="filter-pills" role="group" aria-label="Filter tasks">
+                <button class="filter-pill is-selected" data-filter="all">All</button>
+                <button class="filter-pill" data-filter="pending">Pending</button>
+                <button class="filter-pill" data-filter="completed">Completed</button>
+                <button class="filter-pill" data-filter="overdue">Overdue</button>
+              </div>
+            </div>
+            <div class="task-list" id="task-list" aria-live="polite"></div>
+          </section>
+          <footer class="page-footer"><span>Made for a more focused you.</span><span><i data-icon="lock-keyhole"></i> Your tasks stay on this device</span></footer>
+        </div>
+      </main>
+    </div>
+
+    <div class="modal-backdrop" id="task-modal" aria-hidden="true">
+      <section class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <div class="modal-heading"><div><p class="eyebrow">MAKE IT HAPPEN</p><h2 id="modal-title">Create a task</h2></div><button class="icon-button" id="close-modal-btn" aria-label="Close dialog"><i data-icon="x"></i></button></div>
+        <form id="task-form">
+          <label class="field-label" for="task-title-input">Task name <span class="required-mark">*</span></label>
+          <input class="form-control" id="task-title-input" name="title" maxlength="100" placeholder="e.g. Finish project proposal" required />
+          <label class="field-label" for="task-description-input">Description <span class="optional-mark">OPTIONAL</span></label>
+          <textarea class="form-control description-control" id="task-description-input" name="description" maxlength="500" rows="3" placeholder="Add a few details..."></textarea>
+          <div class="form-row">
+            <div class="form-field"><label class="field-label" for="task-category-input">List</label><select class="form-control" id="task-category-input" name="category"></select></div>
+            <div class="form-field"><label class="field-label" for="task-priority-input">Priority</label><select class="form-control" id="task-priority-input" name="priority"><option value="medium">Medium</option><option value="high">High</option><option value="low">Low</option></select></div>
+          </div>
+          <label class="field-label" for="task-due-input">Due date &amp; time <span class="optional-mark">OPTIONAL</span></label>
+          <input class="form-control" id="task-due-input" name="dueAt" type="datetime-local" />
+          <label class="reminder-option"><input id="task-reminder-input" type="checkbox" /><span class="custom-check"></span><span>Remind me about this task</span><i data-icon="bell"></i></label>
+          <p class="form-error" id="form-error" role="alert"></p>
+          <div class="modal-actions"><button type="button" class="button button-secondary" id="cancel-modal-btn">Cancel</button><button type="submit" class="button button-primary" id="save-task-btn"><i data-icon="check"></i><span>Save task</span></button></div>
+        </form>
+      </section>
+    </div>
+
+    <div class="modal-backdrop" id="shortcuts-modal" aria-hidden="true">
+      <section class="modal-card shortcuts-card" role="dialog" aria-modal="true" aria-labelledby="shortcuts-title">
+        <div class="modal-heading"><div><p class="eyebrow">WORK A LITTLE FASTER</p><h2 id="shortcuts-title">Keyboard shortcuts</h2></div><button class="icon-button" id="close-shortcuts-btn" aria-label="Close shortcuts"><i data-icon="x"></i></button></div>
+        <div class="shortcut-row"><span>Create a new task</span><kbd>N</kbd></div><div class="shortcut-row"><span>Focus task search</span><kbd>/</kbd></div><div class="shortcut-row"><span>Show these shortcuts</span><kbd>?</kbd></div><div class="shortcut-row"><span>Close dialog</span><kbd>Esc</kbd></div>
+      </section>
+    </div>
+    <div class="toast-region" id="toast-region" aria-live="polite"></div>
+  </body>
+</html>
